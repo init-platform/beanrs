@@ -80,6 +80,26 @@ pub enum Code {
     FileNotFound,
     /// A file included more than once; later includes are skipped.
     DuplicateInclude,
+    /// A plugin name that is not registered (Python plugins are not supported).
+    UnknownPlugin,
+    /// A plugin configuration that cannot be used.
+    InvalidPluginConfig,
+    /// The same directive written twice (`noduplicates`).
+    DuplicateEntry,
+    /// Sale proceeds that disagree with the prices (`sellgains`).
+    SaleProceeds,
+    /// An account holding more than one commodity (`onecommodity`).
+    MultipleCommodities,
+    /// A currency used without a `commodity` directive (`check_commodity`).
+    UndeclaredCommodity,
+    /// A posting to an account that has sub-accounts (`leafonly`).
+    PostingToParent,
+    /// An account opened but never used (`nounused`).
+    UnusedAccount,
+    /// Two different prices for one pair on one day (`unique_prices`).
+    DuplicatePrice,
+    /// A currency held both at cost and without cost (`coherent_cost`).
+    IncoherentCost,
 }
 
 impl Code {
@@ -112,6 +132,16 @@ impl Code {
             Code::DisallowedCurrency => "accounts/disallowed-currency",
             Code::FileNotFound => "loader/file-not-found",
             Code::DuplicateInclude => "loader/duplicate-include",
+            Code::UnknownPlugin => "plugins/unknown",
+            Code::InvalidPluginConfig => "plugins/invalid-config",
+            Code::DuplicateEntry => "plugins/noduplicates",
+            Code::SaleProceeds => "plugins/sellgains",
+            Code::MultipleCommodities => "plugins/onecommodity",
+            Code::UndeclaredCommodity => "plugins/check_commodity",
+            Code::PostingToParent => "plugins/leafonly",
+            Code::UnusedAccount => "plugins/nounused",
+            Code::DuplicatePrice => "plugins/unique_prices",
+            Code::IncoherentCost => "plugins/coherent_cost",
         }
     }
 
@@ -121,7 +151,9 @@ impl Code {
             Code::UnknownOption
             | Code::DeprecatedOption
             | Code::UnbalancedTagStack
-            | Code::DuplicateInclude => Severity::Warning,
+            | Code::DuplicateInclude
+            | Code::UnknownPlugin
+            | Code::UnusedAccount => Severity::Warning,
             _ => Severity::Error,
         }
     }

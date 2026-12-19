@@ -25,6 +25,7 @@ option names). No text is copied from it.
 | https://beancount.github.io/docs/beancount_query_language/ | BQL |
 | https://beancount.github.io/docs/beancount_design_doc/ | overall processing model |
 | https://beancount.github.io/docs/beancount_cheat_sheet/ | quick reference |
+| https://beancount.github.io/docs/beancount_v3/ | names of the built-in plugins |
 
 The `api_reference` pages of that site render source code and are not used.
 

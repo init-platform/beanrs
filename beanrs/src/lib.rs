@@ -21,9 +21,10 @@
 
 pub mod core;
 pub mod loader;
+pub mod plugins;
 pub mod syntax;
 
-pub use loader::{load, DiskSource, MemorySource, Source};
+pub use loader::{load, load_with, DiskSource, MemorySource, Source};
 
 /// Version of the crate, as declared in `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

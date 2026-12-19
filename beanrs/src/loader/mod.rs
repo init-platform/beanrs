@@ -14,6 +14,7 @@ use std::collections::{BTreeSet, VecDeque};
 use std::path::{Path, PathBuf};
 
 use crate::core::{self, Code, Diagnostic, FileId, Ledger, Location, SourceFile};
+use crate::plugins::{self, Registry};
 use crate::syntax::{parse, ItemKind, Span, Undated};
 
 /// Reads and parses `path` and everything it includes, in breadth-first order.
@@ -97,10 +98,17 @@ fn include_lines(file: &SourceFile) -> impl Iterator<Item = (&str, Span)> {
         })
 }
 
-/// Loads a journal: reads all files, then runs every processing step.
+/// Loads a journal with the built-in plugins; see [`load_with`].
 pub fn load(path: &Path, source: &dyn Source) -> Ledger {
+    load_with(path, source, &Registry::builtin())
+}
+
+/// Loads a journal: reads all files, books them, runs the plugins the
+/// journal names (found in `registry`), then runs the final checks.
+pub fn load_with(path: &Path, source: &dyn Source, registry: &Registry) -> Ledger {
     let (files, problems) = read_files(path, source);
-    let mut ledger = core::process(&files);
+    let mut ledger = core::prepare(&files);
     ledger.diagnostics.splice(0..0, problems);
-    ledger
+    let ledger = plugins::run(ledger, &plugins::plugin_calls(&files), registry);
+    core::check(ledger)
 }
