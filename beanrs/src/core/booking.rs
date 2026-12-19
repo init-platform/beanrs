@@ -302,10 +302,13 @@ impl Booker<'_> {
         if holes > 1 {
             return Err(cannot("only one number of a transaction may be left out"));
         }
-        let residual = residual(slots.iter().flat_map(|s| match s {
-            Slot::Done(ps) => ps.as_slice(),
-            Slot::Hole(..) => &[],
-        }));
+        let residual = residual(
+            slots.iter().flat_map(|s| match s {
+                Slot::Done(ps) => ps.as_slice(),
+                Slot::Hole(..) => &[],
+            }),
+            self.draft,
+        );
         let mut out = Vec::new();
         for slot in slots {
             match slot {
@@ -444,13 +447,43 @@ fn unsigned_quotient(a: Decimal, b: Decimal) -> Result<Decimal, Failure> {
 }
 
 /// Sum of weights per currency.
-fn residual<'a>(postings: impl IntoIterator<Item = &'a Posting>) -> BTreeMap<Currency, Decimal> {
+///
+/// A posting written with an `@@` total weighs exactly that total, so the
+/// division into a per-unit price leaves no rounding residue.
+fn residual<'a>(
+    postings: impl IntoIterator<Item = &'a Posting>,
+    draft: &Draft,
+) -> BTreeMap<Currency, Decimal> {
     let mut sums: BTreeMap<Currency, Decimal> = BTreeMap::new();
     for p in postings {
-        let w = p.weight();
+        let w = written_total(p, draft).unwrap_or_else(|| p.weight());
         *sums.entry(w.currency).or_default() += w.number;
     }
     sums
+}
+
+/// The weight of a posting priced with an `@@` total, as written.
+fn written_total(p: &Posting, draft: &Draft) -> Option<Amount> {
+    if p.cost.is_some() {
+        return None;
+    }
+    let price = p.price.as_ref()?;
+    let written = draft.postings.iter().find(|d| d.location == p.location)?;
+    match &written.price {
+        Some(PriceDraft {
+            total: true,
+            number: Some(total),
+            ..
+        }) if written.number.is_some() => {
+            let signed = if p.units.number.is_sign_negative() {
+                -*total
+            } else {
+                *total
+            };
+            Some(Amount::new(signed, price.currency.clone()))
+        }
+        _ => None,
+    }
 }
 
 fn tolerances(draft: &Draft, booker: &Booker, options: &Options) -> Tolerances {
@@ -487,7 +520,7 @@ fn check_balance(
     draft: &Draft,
     options: &Options,
 ) -> (Vec<Posting>, Option<Failure>) {
-    let residual = residual(&postings);
+    let residual = residual(&postings, draft);
     let off: Vec<String> = residual
         .iter()
         .filter(|(c, n)| n.abs() > tolerances.get(c, options))

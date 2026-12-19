@@ -53,6 +53,17 @@ fn weighs_a_price_conversion_by_the_price() {
 }
 
 #[test]
+fn a_total_price_weighs_exactly_its_total() {
+    clean(&with_open(
+        "2014-01-01 *\n  Assets:Cash 9000 JPY @@ 7600 CAD\n  Expenses:Fees 150 CAD\n  Assets:Bank -7750 CAD\n",
+    ));
+    let l = clean(&with_open(
+        "2014-01-01 *\n  Assets:Cash -9000 JPY @@ 7600 CAD\n  Assets:Bank\n",
+    ));
+    assert_eq!(units(last_postings(&l)[1]), "7600 CAD");
+}
+
+#[test]
 fn reports_a_transaction_that_does_not_balance() {
     let src = with_open("2014-01-01 *\n  Assets:Bank -400.00 USD\n  Assets:Cash 399.00 USD\n");
     let l = ledger(&src);
