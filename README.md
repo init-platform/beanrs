@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/icon.svg" width="128" alt="beanrs logo"></p>
+
 # beanrs
 
 [Русская версия](README.ru.md)
