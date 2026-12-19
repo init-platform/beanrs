@@ -19,6 +19,7 @@
 //! The library is written from the public format documentation only; see
 //! `CLEAN-ROOM.md` in the repository.
 
+pub mod core;
 pub mod syntax;
 
 /// Version of the crate, as declared in `Cargo.toml`.

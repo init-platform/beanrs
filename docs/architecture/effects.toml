@@ -1,0 +1,45 @@
+# Effects diagram of beanrs.
+#
+# Every module of the library lists the modules it may use and the effects it
+# may have. `beanrs/tests/architecture.rs` reads this file and fails when the
+# code uses a module or an effect that is not listed here.
+#
+# The library is pure except for one effect: the loader reads journal files.
+# It never writes, never reads the clock, the environment or random numbers.
+
+# What each effect looks like in code.
+[effects]
+fs-read = ["std::fs", "File::open", "read_to_string", "read_dir", "std::io::Read"]
+fs-write = ["File::create", "fs::write", "std::io::Write", "OpenOptions"]
+env = ["std::env", "env::var", "env::args"]
+time = ["SystemTime", "Instant::now", "Utc::now", "Local::now", "chrono::Local"]
+random = ["rand::"]
+print = ["println!", "eprintln!", "print!(", "eprint!(", "dbg!("]
+process = ["std::process", "Command::new"]
+network = ["std::net", "TcpStream", "UdpSocket"]
+
+# Library modules in dependency order; a module may only use those before it.
+[modules.syntax]
+uses = []
+effects = []
+
+[modules.core]
+uses = ["syntax"]
+effects = []
+
+[modules.plugins]
+uses = ["syntax", "core"]
+effects = []
+
+[modules.query]
+uses = ["syntax", "core", "plugins"]
+effects = []
+
+[modules.loader]
+uses = ["syntax", "core", "plugins", "query"]
+effects = ["fs-read"]
+
+# The command-line tool: reads files and arguments, prints results.
+[binary]
+path = "beanrs-cli/src"
+effects = ["fs-read", "env", "print", "process"]

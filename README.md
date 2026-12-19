@@ -10,9 +10,9 @@ plain-text double-entry accounting format in Rust, under the MIT license.
 ## Goals
 
 - The whole format: every directive, metadata, tags and links, `pushtag`/`poptag`,
-  `pushmeta`/`popmeta`, `include`, options, arithmetic in amounts.
+  `include`, options, arithmetic in amounts.
 - Full semantics: interpolation of missing amounts, lots and booking methods
-  (`STRICT`, `FIFO`, `LIFO`, `HIFO`, `AVERAGE`, `NONE`), tolerances, `balance`
+  (`STRICT`, `FIFO`, `LIFO`, `AVERAGE`, `NONE`), tolerances, `balance`
   and `pad`, account and commodity checks.
 - A lossless formatter: parse → print → parse gives the same journal.
 - Plugins written in Rust: a `Plugin` trait, a registry by name and native
@@ -28,6 +28,13 @@ plain-text double-entry accounting format in Rust, under the MIT license.
 | --- | --- |
 | `beanrs` | the library |
 | `beanrs-cli` | the `beanrs` command: `check`, `format`, `query` |
+
+## Code style
+
+The code follows the [Ergonomic approach](https://github.com/ergonomic-code/ergo-wiki):
+pure transformations, with the only effect (reading journal files) kept in the
+loader. The rule is checked by a test against
+[docs/architecture/effects.toml](docs/architecture/effects.toml).
 
 ## Clean room
 
