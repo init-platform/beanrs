@@ -17,7 +17,7 @@ plain-text double-entry accounting format in Rust, under the MIT license.
 - A lossless formatter: parse → print → parse gives the same journal.
 - Plugins written in Rust: a `Plugin` trait, a registry by name and native
   versions of Beancount's built-in plugins. Python plugins are not supported.
-- The Beancount Query Language (BQL).
+- The Beancount Query Language (BQL), see [docs/en/query.md](docs/en/query.md).
 - Diagnostics as values with exact positions; parsing continues after errors.
 - No I/O outside one place: journals are read through a `Source` you can
   replace (disk, memory, your own storage).

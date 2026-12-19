@@ -13,6 +13,7 @@ mod directive;
 mod inventory;
 mod lower;
 mod options;
+mod print;
 mod reduce;
 mod tolerance;
 mod validate;
@@ -25,6 +26,7 @@ pub use directive::{Cost, CustomValue, Directive, Kind, Meta, MetaValue, Posting
 pub use inventory::{Inventory, Lot};
 pub use lower::{lower, CostDraft, Draft, DraftPosting, Entry, PriceDraft, SourceFile};
 pub use options::{read_options, OptionLine, Options, PluginMode};
+pub use print::{cost_text, print, print_directive};
 pub use tolerance::{balance_tolerance, last_digit, Tolerances};
 pub use validate::validate;
 

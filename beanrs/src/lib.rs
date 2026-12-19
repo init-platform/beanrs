@@ -22,9 +22,11 @@
 pub mod core;
 pub mod loader;
 pub mod plugins;
+pub mod query;
 pub mod syntax;
 
 pub use loader::{load, load_with, DiskSource, MemorySource, Source};
+pub use query::query;
 
 /// Version of the crate, as declared in `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

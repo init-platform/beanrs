@@ -23,6 +23,7 @@ option names). No text is copied from it.
 | https://beancount.github.io/docs/balance_assertions_in_beancount/ | balance and pad semantics |
 | https://beancount.github.io/docs/beancount_scripting_plugins/ | plugin model |
 | https://beancount.github.io/docs/beancount_query_language/ | BQL |
+| https://beancount.github.io/docs/the_double_entry_counting_method/ | OPEN, CLOSE and CLEAR of a period |
 | https://beancount.github.io/docs/beancount_design_doc/ | overall processing model |
 | https://beancount.github.io/docs/beancount_cheat_sheet/ | quick reference |
 | https://beancount.github.io/docs/beancount_v3/ | names of the built-in plugins |
