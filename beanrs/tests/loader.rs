@@ -132,3 +132,45 @@ fn reads_from_disk() {
     assert_eq!(problems, vec![]);
     assert_eq!(files.len(), 2);
 }
+
+#[test]
+fn documents_option_finds_dated_files_under_account_folders() {
+    let main = "\
+option \"documents\" \"stmts\"
+option \"documents\" \"/archive\"
+2014-01-01 open Liabilities:CreditCard
+2014-01-01 open Assets:Bank
+2014-05-01 document Assets:Bank \"/j/stmts/Assets/Bank/2014-05-01.listed.pdf\"
+";
+    let source = MemorySource::new()
+        .with("/j/main.beancount", main)
+        .with(
+            "/j/stmts/Liabilities/CreditCard/2014-04-27.apr-2014.pdf",
+            "",
+        )
+        .with("/j/stmts/Liabilities/CreditCard/notes.txt", "")
+        .with("/j/stmts/Assets/Bank/2014-05-01.listed.pdf", "")
+        .with("/j/stmts/Assets/Unknown/2014-05-02.x.pdf", "")
+        .with("/j/stmts/Misc/2014-05-03.x.pdf", "")
+        .with("/archive/Assets/Bank/2015-01-31.jan.pdf", "");
+    let l = load(Path::new("/j/main.beancount"), &source);
+    assert_eq!(l.diagnostics, vec![]);
+    let docs: Vec<String> = l
+        .directives
+        .iter()
+        .filter_map(|d| match &d.kind {
+            beanrs::core::Kind::Document { account, path, .. } => {
+                Some(format!("{} {account} {path}", d.date))
+            }
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        docs,
+        vec![
+            "2014-04-27 Liabilities:CreditCard /j/stmts/Liabilities/CreditCard/2014-04-27.apr-2014.pdf",
+            "2014-05-01 Assets:Bank /j/stmts/Assets/Bank/2014-05-01.listed.pdf",
+            "2015-01-31 Assets:Bank /archive/Assets/Bank/2015-01-31.jan.pdf",
+        ]
+    );
+}

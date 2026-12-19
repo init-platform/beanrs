@@ -29,6 +29,31 @@ plain-text double-entry accounting format in Rust, under the MIT license.
 | `beanrs` | the library |
 | `beanrs-cli` | the `beanrs` command: `check`, `format`, `query` |
 
+## Usage
+
+```rust
+use std::path::Path;
+use beanrs::{load, query, DiskSource};
+use beanrs::query::{to_text, Output};
+
+let ledger = load(Path::new("main.beancount"), &DiskSource);
+for d in &ledger.diagnostics {
+    eprintln!("{}: {}", d.code.as_str(), d.message);
+}
+if let Ok(Output::Table(t)) = query(&ledger, "BALANCES") {
+    print!("{}", to_text(&t));
+}
+```
+
+```sh
+beanrs check main.beancount
+beanrs format main.beancount
+beanrs query main.beancount "SELECT account, sum(position) GROUP BY 1" --csv
+```
+
+Behaviour where the format documentation is silent:
+[syntax and loading](docs/en/syntax.md), [queries](docs/en/query.md).
+
 ## Code style
 
 The code follows the [Ergonomic approach](https://github.com/ergonomic-code/ergo-wiki):

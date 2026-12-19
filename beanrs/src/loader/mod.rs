@@ -4,9 +4,11 @@
 //! This is the only module with an effect, and the effect lives in the
 //! [`Source`] given by the caller.
 
+mod documents;
 mod paths;
 mod source;
 
+pub use documents::add_documents;
 pub use paths::{expand, normalize, resolve, wildcard};
 pub use source::{DiskSource, MemorySource, Source};
 
@@ -109,6 +111,7 @@ pub fn load_with(path: &Path, source: &dyn Source, registry: &Registry) -> Ledge
     let (files, problems) = read_files(path, source);
     let mut ledger = core::prepare(&files);
     ledger.diagnostics.splice(0..0, problems);
+    let ledger = documents::add_documents(ledger, path, source);
     let ledger = plugins::run(ledger, &plugins::plugin_calls(&files), registry);
     core::check(ledger)
 }

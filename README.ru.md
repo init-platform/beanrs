@@ -29,6 +29,31 @@
 | `beanrs` | библиотека |
 | `beanrs-cli` | команда `beanrs`: `check`, `format`, `query` |
 
+## Как пользоваться
+
+```rust
+use std::path::Path;
+use beanrs::{load, query, DiskSource};
+use beanrs::query::{to_text, Output};
+
+let ledger = load(Path::new("main.beancount"), &DiskSource);
+for d in &ledger.diagnostics {
+    eprintln!("{}: {}", d.code.as_str(), d.message);
+}
+if let Ok(Output::Table(t)) = query(&ledger, "BALANCES") {
+    print!("{}", to_text(&t));
+}
+```
+
+```sh
+beanrs check main.beancount
+beanrs format main.beancount
+beanrs query main.beancount "SELECT account, sum(position) GROUP BY 1" --csv
+```
+
+Поведение там, где документация формата молчит:
+[синтаксис и загрузка](docs/ru/syntax.md), [запросы](docs/ru/query.md).
+
 ## Стиль кода
 
 Код написан по [эргономичному подходу](https://github.com/ergonomic-code/ergo-wiki):

@@ -28,3 +28,4 @@ Includes are not followed here; the loader does that.
 | Booking methods | `STRICT`, `NONE`, `FIFO`, `LIFO`, `AVERAGE` (the documented ones) |
 | Metadata after a posting | belongs to that posting, whatever its indentation |
 | Diagnostic codes | own stable names such as `syntax/invalid-date` |
+| `option "documents"` | relative roots start at the directory of the top-level journal (not the working directory); a file becomes a `document` entry only when its folders name an opened account |
