@@ -1,0 +1,61 @@
+;; A hand-written journal that uses every directive of the format.
+option "title" "Test ledger"
+option "operating_currency" "EUR"
+plugin "beanrs.implicit_prices"
+include "other.beancount"
+
+* Accounts
+2020-01-01 open Assets:Bank:Current EUR, JPY "FIFO"
+  institution: "Test Bank"
+2020-01-01 open Assets:Broker:Shares
+2020-01-01 open Assets:Cash
+2020-01-01 open Expenses:Food
+2020-01-01 open Expenses:Fees
+2020-01-01 open Income:Salary
+2020-01-01 open Equity:Opening-Balances
+2020-01-01 commodity EUR
+  name: "Euro"
+
+2020-01-02 pad Assets:Bank:Current Equity:Opening-Balances
+2020-01-03 balance Assets:Bank:Current 1000.00 EUR
+2020-01-03 balance Assets:Cash 15.5 ~ 0.01 EUR
+
+pushtag #january
+2020-01-05 * "Employer" "Salary for December" #work ^payslip-12
+  payslip: "december.pdf"
+  Income:Salary              -2500.00 EUR
+  Assets:Bank:Current         2500.00 EUR ; net pay
+
+2020-01-06 ! "Market" "Groceries"
+  ; paid by card
+  Expenses:Food   (12.40 + 3.10) EUR
+    receipt: TRUE
+  Assets:Bank:Current
+poptag #january
+
+2020-01-07 txn "Exchange"
+  Assets:Bank:Current  -100.00 EUR @ 117.20 JPY
+  Assets:Bank:Current  11720 JPY
+  Expenses:Fees 1.50 EUR
+  Assets:Bank:Current -1.50 EUR
+
+2020-01-08 * "Buy shares"
+  Assets:Broker:Shares   10 HOOL {50.00 EUR, 2020-01-08, "lot-1"}
+  Assets:Broker:Shares   5 HOOL {{260.00 EUR}}
+  Assets:Broker:Shares   1 HOOL {51.00 # 1.00 EUR}
+  Assets:Bank:Current
+  ; done
+
+2020-01-09 * "Sell shares"
+  Assets:Broker:Shares  -10 HOOL {} @@ 520.00 EUR
+  Assets:Broker:Shares  -1 HOOL {*}
+  P Assets:Bank:Current
+
+2020-01-10 price HOOL 52.00 EUR
+2020-01-10 note Assets:Bank:Current "Called the bank
+about the card"
+2020-01-10 document Assets:Bank:Current "statements/2020-01.pdf"
+2020-01-10 event "location" "Lisbon"
+2020-01-10 query "cash" "SELECT account, sum(position) WHERE account ~ 'Cash'"
+2020-01-10 custom "budget" Expenses:Food "monthly" 300.00 EUR TRUE 2020-02-01 7
+2020-12-31 close Assets:Cash

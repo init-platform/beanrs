@@ -19,5 +19,7 @@
 //! The library is written from the public format documentation only; see
 //! `CLEAN-ROOM.md` in the repository.
 
+pub mod syntax;
+
 /// Version of the crate, as declared in `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
