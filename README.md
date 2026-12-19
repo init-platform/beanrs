@@ -7,7 +7,7 @@
 A clean-room implementation of the [Beancount](https://beancount.github.io/)
 plain-text double-entry accounting format in Rust, under the MIT license.
 
-> Status: early development. The API is not stable yet.
+> Version 0.x: the public API may change before 1.0.
 
 ## Goals
 

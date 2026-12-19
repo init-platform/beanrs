@@ -1,7 +1,7 @@
 [package]
 name = "beanrs-cli"
 description = "Command-line tools for Beancount journals built on beanrs: check, format, query"
-keywords = ["beancount", "accounting", "cli"]
+keywords = ["beancount", "accounting", "plain-text-accounting", "cli"]
 categories = ["command-line-utilities", "finance"]
 readme = "../README.md"
 version.workspace = true
