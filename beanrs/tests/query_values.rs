@@ -96,17 +96,14 @@ fn comparisons_of_numbers_strings_and_dates() {
     assert_eq!(rows("SELECT count(*) WHERE payee != 'Shop'"), vec!["5"]);
     assert_eq!(rows("SELECT count(*) WHERE '2020-01-03' = date"), vec!["2"]);
     assert_eq!(rows("SELECT count(*) WHERE cost_label = NULL"), vec!["6"]);
-    assert_eq!(rows("SELECT count(*) WHERE cost_number > NULL"), vec!["0"]);
+    assert!(rows("SELECT count(*) WHERE cost_number > NULL").is_empty());
     assert!(err("SELECT count(*) WHERE payee > 1").contains("cannot compare string with integer"));
 }
 
 #[test]
 fn search_and_membership() {
     assert_eq!(rows("SELECT count(*) WHERE account ~ narration"), vec!["4"]);
-    assert_eq!(
-        rows("SELECT count(*) WHERE account ~ cost_label"),
-        vec!["0"]
-    );
+    assert!(rows("SELECT count(*) WHERE account ~ cost_label").is_empty());
     assert_eq!(rows("SELECT count(*) WHERE cost_label ~ 'l'"), vec!["1"]);
     assert_eq!(
         rows("SELECT count(*) WHERE 'work' IN tags OR 'x' IN NULL OR NULL IN tags"),
@@ -163,9 +160,10 @@ fn aggregates_on_strings_and_numbers() {
         vec!["Broker | Shop | 14140 | late | late"]
     );
     assert_eq!(
-        rows("SELECT sum(number), sum(position) WHERE FALSE"),
-        vec![" | "]
+        rows("SELECT sum(number), sum(position) WHERE account ~ 'Shares' GROUP BY cost_label ORDER BY 1"),
+        vec!["1 | 1 ABC {12 EUR, 2020-01-04, \"late\"}", "2 | 2 ABC {10 EUR, 2020-01-04}"]
     );
+    assert!(rows("SELECT sum(number) WHERE FALSE").is_empty());
 }
 
 #[test]

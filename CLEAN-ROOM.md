@@ -1,14 +1,12 @@
-# Clean-room record / Журнал «чистой комнаты»
+# Clean-room record
+
+[Русская версия](CLEAN-ROOM.ru.md)
 
 beanrs is an independent implementation of the Beancount file format, written
 from the published description of the format. It contains no code, grammar,
 test files or examples taken from other Beancount implementations.
 
-beanrs — независимая реализация формата Beancount по опубликованному описанию
-формата. В ней нет кода, грамматик, тестовых файлов и примеров из других
-реализаций Beancount.
-
-## Sources used / Использованные источники
+## Sources used
 
 Only prose documentation of the format, read for facts (syntax, semantics,
 option names). No text is copied from it.
@@ -30,13 +28,14 @@ option names). No text is copied from it.
 
 The `api_reference` pages of that site render source code and are not used.
 
-## Deliberately not opened / Сознательно не открывалось
+## Deliberately not opened
 
 - Source code, grammars and test files of Beancount (Python/C) and
   any other Beancount implementation.
 - Example journals from those repositories.
 
-## Tests / Тесты
+## Tests
 
 All test journals in this repository are written by hand for beanrs.
-Все тестовые журналы в репозитории написаны вручную для beanrs.
+They were also run through Beancount 3.2 installed from PyPI, as a black box
+(only its output was compared; its source was not opened).

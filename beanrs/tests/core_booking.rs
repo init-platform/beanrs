@@ -59,7 +59,7 @@ fn reports_a_transaction_that_does_not_balance() {
     assert_eq!(l.diagnostics.len(), 1);
     assert_eq!(l.diagnostics[0].code, Code::Unbalanced);
     assert!(l.diagnostics[0].message.contains("-1.00 USD"));
-    assert!(txns(&l).is_empty(), "a transaction that fails is left out");
+    assert_eq!(txns(&l).len(), 1, "the transaction is kept as written");
 }
 
 #[test]
@@ -192,6 +192,13 @@ fn takes_the_currency_from_a_single_currency_account() {
     let l = clean(src);
     assert_eq!(units(last_postings(&l)[0]), "40000.00 USD");
     let src = "1990-01-01 open Assets:A\n1990-01-01 open Assets:B\n2014-01-01 *\n  Assets:A 40000.00\n  Assets:B -40000.00 USD\n";
+    let l = clean(src);
+    assert_eq!(
+        units(last_postings(&l)[0]),
+        "40000.00 USD",
+        "the other postings agree on USD"
+    );
+    let src = "1990-01-01 open Assets:A\n1990-01-01 open Assets:B\n2014-01-01 *\n  Assets:A 2.00\n  Assets:B -1.00 USD\n  Assets:B -1.00 EUR\n";
     assert_eq!(codes(src), vec![Code::MissingCurrency]);
 }
 
@@ -308,10 +315,19 @@ fn cannot_reduce_more_than_a_lot_holds() {
 }
 
 #[test]
-fn cannot_hold_negative_units_at_cost() {
-    let src =
-        with_open("2014-05-23 *\n  Assets:Invest -10 MSFT {43.40 USD}\n  Assets:Cash 434.00 USD\n");
-    assert_eq!(codes(&src), vec![Code::NegativeAtCost]);
+fn holds_short_positions_at_cost_and_covers_them() {
+    let src = with_open(
+        "2014-05-23 *\n  Assets:Invest -10 MSFT {43.40 USD}\n  Assets:Cash 434.00 USD\n\
+         2014-06-01 *\n  Assets:Invest 4 MSFT {43.40 USD}\n  Assets:Cash -173.60 USD\n",
+    );
+    let l = clean(&src);
+    let covered = last_postings(&l)[0];
+    assert_eq!(units(covered), "4 MSFT");
+    assert_eq!(
+        covered.cost.as_ref().unwrap().date.to_string(),
+        "2014-05-23",
+        "matched the short lot"
+    );
 }
 
 #[test]

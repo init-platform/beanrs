@@ -65,7 +65,7 @@ beanrs query main.beancount "SELECT account, sum(position) GROUP BY 1" --csv
 ## Чистая комната
 
 beanrs написан только по опубликованной документации формата, без чтения
-других реализаций. Подробности — в [CLEAN-ROOM.md](CLEAN-ROOM.md).
+других реализаций. Подробности — в [CLEAN-ROOM.ru.md](CLEAN-ROOM.ru.md).
 
 ## Лицензия
 

@@ -156,10 +156,10 @@ fn accounts_must_be_open_when_used() {
 }
 
 #[test]
-fn a_closed_account_cannot_be_used_on_or_after_its_close_date() {
-    let base = "2014-02-03 open Assets:Bank\n2014-02-03 open Assets:Cash\n2014-02-03 *\n  Assets:Bank 100 USD\n  Assets:Cash -100 USD\n";
-    clean(&format!("{base}2014-02-04 close Assets:Bank\n"));
-    let late = format!("{base}2014-02-03 close Assets:Bank\n");
+fn a_closed_account_cannot_be_used_after_its_close_date() {
+    let base = "2014-02-01 open Assets:Bank\n2014-02-01 open Assets:Cash\n2014-02-03 *\n  Assets:Bank 100 USD\n  Assets:Cash -100 USD\n";
+    clean(&format!("{base}2014-02-03 close Assets:Bank\n"));
+    let late = format!("{base}2014-02-02 close Assets:Bank\n");
     assert_eq!(codes(&late), vec![Code::UsedAfterClose]);
 }
 
@@ -239,7 +239,7 @@ option \"use_legacy_fixed_tolerances\" \"FALSE\"
 }
 
 #[test]
-fn warns_about_unknown_and_deprecated_options_and_rejects_bad_values() {
+fn rejects_unknown_options_and_bad_values_and_warns_about_old_names() {
     let l = ledger("option \"frobnicate\" \"1\"\noption \"default_tolerance\" \"USD:0.01\"\noption \"tolerance\" \"0.1\"\noption \"render_commas\" \"maybe\"\noption \"name_assets\" \"lower\"\n");
     let found: Vec<(Code, Severity)> = l
         .diagnostics
@@ -249,7 +249,7 @@ fn warns_about_unknown_and_deprecated_options_and_rejects_bad_values() {
     assert_eq!(
         found,
         vec![
-            (Code::UnknownOption, Severity::Warning),
+            (Code::UnknownOption, Severity::Error),
             (Code::DeprecatedOption, Severity::Warning),
             (Code::DeprecatedOption, Severity::Warning),
             (Code::InvalidOption, Severity::Error),
@@ -327,7 +327,6 @@ fn every_core_code_has_a_unique_stable_name() {
         Code::NoMatchingLot,
         Code::AmbiguousMatch,
         Code::NotEnoughUnits,
-        Code::NegativeAtCost,
         Code::BalanceFailed,
         Code::UnusedPad,
         Code::UnknownAccount,

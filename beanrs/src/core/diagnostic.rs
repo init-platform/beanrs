@@ -56,8 +56,6 @@ pub enum Code {
     AmbiguousMatch,
     /// A reduction larger than the lots it matches.
     NotEnoughUnits,
-    /// An account would hold a negative number of units at cost.
-    NegativeAtCost,
     /// A `balance` assertion that does not hold.
     BalanceFailed,
     /// A `pad` that never inserted anything.
@@ -78,6 +76,8 @@ pub enum Code {
     DisallowedCurrency,
     /// A file that cannot be read, or an include that matches no file.
     FileNotFound,
+    /// A `document` entry names a file that does not exist.
+    DocumentNotFound,
     /// A file included more than once; later includes are skipped.
     DuplicateInclude,
     /// A plugin name that is not registered (Python plugins are not supported).
@@ -120,7 +120,6 @@ impl Code {
             Code::NoMatchingLot => "booking/no-matching-lot",
             Code::AmbiguousMatch => "booking/ambiguous-match",
             Code::NotEnoughUnits => "booking/not-enough-units",
-            Code::NegativeAtCost => "booking/negative-at-cost",
             Code::BalanceFailed => "balance/failed",
             Code::UnusedPad => "balance/unused-pad",
             Code::UnknownAccount => "accounts/unknown",
@@ -131,6 +130,7 @@ impl Code {
             Code::DuplicateCommodity => "commodities/duplicate",
             Code::DisallowedCurrency => "accounts/disallowed-currency",
             Code::FileNotFound => "loader/file-not-found",
+            Code::DocumentNotFound => "loader/document-not-found",
             Code::DuplicateInclude => "loader/duplicate-include",
             Code::UnknownPlugin => "plugins/unknown",
             Code::InvalidPluginConfig => "plugins/invalid-config",
@@ -148,12 +148,9 @@ impl Code {
     /// How serious problems of this kind are.
     pub fn severity(self) -> Severity {
         match self {
-            Code::UnknownOption
-            | Code::DeprecatedOption
-            | Code::UnbalancedTagStack
-            | Code::DuplicateInclude
-            | Code::UnknownPlugin
-            | Code::UnusedAccount => Severity::Warning,
+            Code::DeprecatedOption | Code::DuplicateInclude | Code::UnusedAccount => {
+                Severity::Warning
+            }
             _ => Severity::Error,
         }
     }

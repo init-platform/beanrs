@@ -69,7 +69,7 @@ fn check_reports_problems_with_file_line_and_column() {
     assert_eq!(
         o.stdout,
         "broken.beancount:4:1: error[core/unbalanced]: transaction does not balance: -1.00 EUR\n\
-         2 directives, 1 errors, 0 warnings\n"
+         3 directives, 1 errors, 0 warnings\n"
     );
     let missing = cmd(&["check", "none.beancount"]);
     assert_eq!(missing.code, 1);

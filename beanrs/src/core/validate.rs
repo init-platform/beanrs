@@ -113,7 +113,7 @@ fn check_use(
             format!("{account} is used on {date}, before it opens on {opened}"),
         );
     }
-    if let Some(closed) = chart.close.get(account).filter(|c| date >= **c) {
+    if let Some(closed) = chart.close.get(account).filter(|c| date > **c) {
         return problem(
             Code::UsedAfterClose,
             format!("{account} is used on {date}, after it closes on {closed}"),

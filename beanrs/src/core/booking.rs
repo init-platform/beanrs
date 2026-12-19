@@ -61,9 +61,12 @@ pub fn book(entries: Vec<Entry>, options: &Options) -> (Vec<Directive>, Vec<Diag
         match entry {
             Entry::Ready(directive) => out.push(directive),
             Entry::Draft(draft) => match book_draft(&draft, &accounts, &inventories, options) {
-                Ok((directive, touched)) => {
+                Ok((directive, touched, warning)) => {
                     inventories.extend(touched);
                     out.push(directive);
+                    if let Some((code, message)) = warning {
+                        problems.push(Diagnostic::new(code, message, draft.location));
+                    }
                 }
                 Err((code, message)) => {
                     problems.push(Diagnostic::new(code, message, draft.location))
@@ -103,12 +106,16 @@ struct Booker<'a> {
     work: HashMap<Account, Inventory>,
 }
 
+/// A booked transaction, the inventories it touched and a problem that
+/// does not drop it (a transaction that does not balance).
+type Booked = (Directive, HashMap<Account, Inventory>, Option<Failure>);
+
 fn book_draft(
     draft: &Draft,
     accounts: &Accounts,
     inventories: &HashMap<Account, Inventory>,
     options: &Options,
-) -> Result<(Directive, HashMap<Account, Inventory>), Failure> {
+) -> Result<Booked, Failure> {
     let work = draft
         .postings
         .iter()
@@ -132,7 +139,7 @@ fn book_draft(
         .collect::<Result<Vec<_>, _>>()?;
     let tolerances = tolerances(draft, &booker, options);
     let postings = booker.fill(slots, &tolerances)?;
-    let postings = check_balance(postings, &tolerances, draft, options)?;
+    let (postings, unbalanced) = check_balance(postings, &tolerances, draft, options);
     let txn = Transaction {
         flag: draft.flag,
         payee: draft.payee.clone(),
@@ -147,7 +154,7 @@ fn book_draft(
         meta: draft.meta.clone(),
         location: draft.location,
     };
-    Ok((directive, booker.work))
+    Ok((directive, booker.work, unbalanced))
 }
 
 fn missing_currency(account: &Account) -> Failure {
@@ -178,6 +185,25 @@ impl Booker<'_> {
         )
     }
 
+    /// The one currency the other postings weigh in, if they agree on one.
+    fn only_other_currency(&self, p: &DraftPosting) -> Option<Currency> {
+        let mut found: Option<Currency> = None;
+        for other in self.draft.postings.iter().filter(|o| !std::ptr::eq(*o, p)) {
+            let weight = match (&other.cost, &other.price) {
+                (Some(c), _) => c.currency.clone(),
+                (None, Some(pr)) => pr.currency.clone(),
+                (None, None) => self.currency(other),
+            };
+            match (&found, weight) {
+                (_, None) => {}
+                (None, Some(c)) => found = Some(c),
+                (Some(f), Some(c)) if *f == c => {}
+                _ => return None,
+            }
+        }
+        found
+    }
+
     fn slot(&mut self, p: &DraftPosting) -> Result<Slot, Failure> {
         let has_extras = p.cost.is_some() || p.price.is_some();
         let currency = match (p.number, self.currency(p)) {
@@ -185,7 +211,10 @@ impl Booker<'_> {
                 return Err(cannot("a posting with a cost or price needs its units"))
             }
             (None, None) => return Ok(Slot::Hole(Box::new(p.clone()), Hole::Units)),
-            (Some(_), None) => return Err(missing_currency(&p.account)),
+            (Some(_), None) => match self.only_other_currency(p) {
+                Some(c) => c,
+                None => return Err(missing_currency(&p.account)),
+            },
             (_, Some(c)) => c,
         };
         let price = price_state(p)?;
@@ -229,13 +258,6 @@ impl Booker<'_> {
                 })
                 .collect();
             return Ok(Slot::Done(postings));
-        }
-        if units.number.is_sign_negative() && booking != Booking::None {
-            let message = format!(
-                "{} would hold a negative number of {} at cost",
-                p.account, units.currency
-            );
-            return Err((Code::NegativeAtCost, message));
         }
         self.augment(p, units, spec, price)
     }
@@ -458,12 +480,13 @@ fn cost_term(p: &DraftPosting) -> Option<(Currency, Decimal)> {
 }
 
 /// Checks the weights; with `account_rounding` set, posts the residual there.
+/// A transaction that does not balance is kept as written, with a problem.
 fn check_balance(
     mut postings: Vec<Posting>,
     tolerances: &Tolerances,
     draft: &Draft,
     options: &Options,
-) -> Result<Vec<Posting>, Failure> {
+) -> (Vec<Posting>, Option<Failure>) {
     let residual = residual(&postings);
     let off: Vec<String> = residual
         .iter()
@@ -472,7 +495,7 @@ fn check_balance(
         .collect();
     if !off.is_empty() {
         let message = format!("transaction does not balance: {}", off.join(", "));
-        return Err((Code::Unbalanced, message));
+        return (postings, Some((Code::Unbalanced, message)));
     }
     let rounding = options.rounding_account();
     if let Some(account) = rounding {
@@ -491,5 +514,5 @@ fn check_balance(
                 }),
         );
     }
-    Ok(postings)
+    (postings, None)
 }

@@ -99,9 +99,6 @@ struct Group {
 pub(crate) fn run(plan: &Plan, entries: &[&Directive], env: &Env) -> Result<Table> {
     let mut rows: Vec<Vec<Value>> = Vec::new();
     let mut groups: Vec<Group> = Vec::new();
-    if plan.aggregated() && plan.group.is_empty() {
-        groups.push(new_group(Vec::new(), &plan.aggregates));
-    }
     let mut balance = Inventory::new();
     for entry in entries {
         let Kind::Transaction(txn) = &entry.kind else {

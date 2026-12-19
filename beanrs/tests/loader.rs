@@ -174,3 +174,22 @@ option \"documents\" \"/archive\"
         ]
     );
 }
+
+#[test]
+fn a_document_entry_must_name_an_existing_file() {
+    let main = "2014-01-01 open Assets:Bank\n2014-02-01 document Assets:Bank \"docs/feb.pdf\"\n2014-03-01 document Assets:Bank \"docs/mar.pdf\"\n";
+    let source = MemorySource::new()
+        .with("/j/main.beancount", main)
+        .with("/j/docs/feb.pdf", "");
+    let l = load(Path::new("/j/main.beancount"), &source);
+    assert_eq!(
+        l.diagnostics
+            .iter()
+            .map(|d| (d.code, d.message.as_str()))
+            .collect::<Vec<_>>(),
+        vec![(
+            Code::DocumentNotFound,
+            "document /j/docs/mar.pdf does not exist"
+        )]
+    );
+}

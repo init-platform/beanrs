@@ -8,7 +8,7 @@ mod documents;
 mod paths;
 mod source;
 
-pub use documents::add_documents;
+pub use documents::{add_documents, check_documents};
 pub use paths::{expand, normalize, resolve, wildcard};
 pub use source::{DiskSource, MemorySource, Source};
 
@@ -113,5 +113,5 @@ pub fn load_with(path: &Path, source: &dyn Source, registry: &Registry) -> Ledge
     ledger.diagnostics.splice(0..0, problems);
     let ledger = documents::add_documents(ledger, path, source);
     let ledger = plugins::run(ledger, &plugins::plugin_calls(&files), registry);
-    core::check(ledger)
+    check_documents(core::check(ledger), path, source)
 }

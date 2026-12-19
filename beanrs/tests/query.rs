@@ -148,11 +148,8 @@ fn aggregates_count_first_last_min_max_sum() {
 }
 
 #[test]
-fn an_aggregate_over_no_rows_gives_one_row() {
-    assert_eq!(
-        rows("SELECT count(*), sum(number) WHERE account ~ 'Nothing'"),
-        vec!["0 | "]
-    );
+fn an_aggregate_over_no_rows_gives_no_rows() {
+    assert!(rows("SELECT count(*), sum(number) WHERE account ~ 'Nothing'").is_empty());
 }
 
 #[test]

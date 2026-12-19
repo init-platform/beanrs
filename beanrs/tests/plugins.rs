@@ -59,7 +59,7 @@ fn plugins_accept_short_names_and_report_unknown_ones() {
         l.diagnostics.iter().map(|d| d.code).collect::<Vec<_>>(),
         vec![Code::UnknownPlugin]
     );
-    assert!(!l.has_errors(), "an unknown plugin is only a warning");
+    assert!(l.has_errors(), "an unknown plugin is an error");
 }
 
 #[test]
@@ -83,7 +83,7 @@ fn auto_accounts_opens_accounts_on_first_use() {
 
 #[test]
 fn close_tree_closes_sub_accounts() {
-    let src = "plugin \"close_tree\"\n2014-01-01 open Assets:Bank\n2014-01-01 open Assets:Bank:Checking\n2014-01-01 open Assets:Bank:Savings\n2015-01-01 close Assets:Bank\n2015-01-01 *\n  Assets:Bank:Savings 1 USD\n  Assets:Bank:Checking -1 USD\n";
+    let src = "plugin \"close_tree\"\n2014-01-01 open Assets:Bank\n2014-01-01 open Assets:Bank:Checking\n2014-01-01 open Assets:Bank:Savings\n2015-01-01 close Assets:Bank\n2015-01-02 *\n  Assets:Bank:Savings 1 USD\n  Assets:Bank:Checking -1 USD\n";
     assert_eq!(codes(src), vec![Code::UsedAfterClose, Code::UsedAfterClose]);
 }
 

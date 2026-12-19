@@ -5,7 +5,7 @@ use std::path::{Component, Path, PathBuf};
 
 use super::paths::resolve;
 use super::source::Source;
-use crate::core::{sort_directives, Directive, Kind, Ledger, Location, Meta};
+use crate::core::{sort_directives, Code, Diagnostic, Directive, Kind, Ledger, Location, Meta};
 use crate::syntax::{Account, Date};
 
 /// Adds a `document` entry for every file whose name starts with a date and
@@ -89,4 +89,30 @@ fn document(root: &Path, file: &Path) -> Option<(Account, Date, String)> {
         .collect::<Option<_>>()?;
     let account = Account::parse(&parts.join(":"))?;
     Some((account, date, file.display().to_string()))
+}
+
+/// Reports `document` entries whose file is missing. Relative paths are taken
+/// from the directory of the file that holds the entry.
+pub fn check_documents(mut ledger: Ledger, journal: &Path, source: &dyn Source) -> Ledger {
+    let mut problems = Vec::new();
+    for d in &ledger.directives {
+        let Kind::Document { path, .. } = &d.kind else {
+            continue;
+        };
+        let holder = ledger
+            .files
+            .get(d.location.file.0)
+            .map_or(journal, |f| Path::new(f.as_str()));
+        let full = resolve(holder, path);
+        let exists = full
+            .parent()
+            .and_then(|dir| source.list(dir).ok())
+            .is_some_and(|items| items.contains(&full));
+        if !exists {
+            let message = format!("document {} does not exist", full.display());
+            problems.push(Diagnostic::new(Code::DocumentNotFound, message, d.location));
+        }
+    }
+    ledger.diagnostics.extend(problems);
+    ledger
 }

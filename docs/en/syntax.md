@@ -29,3 +29,20 @@ Includes are not followed here; the loader does that.
 | Metadata after a posting | belongs to that posting, whatever its indentation |
 | Diagnostic codes | own stable names such as `syntax/invalid-date` |
 | `option "documents"` | relative roots start at the directory of the top-level journal (not the working directory); a file becomes a `document` entry only when its folders name an opened account |
+
+## Compared with Beancount 3
+
+The test journals were also run through Beancount 3.2 (`bean-check`,
+`bean-query`) as a black box. Results agree, except where beanrs follows the
+documentation and Beancount 3 does not, or where beanrs goes further:
+
+| Case | Beancount 3.2 | beanrs |
+| --- | --- | --- |
+| `AVERAGE` booking | not supported | supported, as documented |
+| Cost with `#` (per-unit and total) | not supported | supported, as documented |
+| `account_rounding` | no posting is added | residual posted, as documented |
+| `use_legacy_fixed_tolerances`, `experiment_explicit_tolerances` | unknown options | accepted, as in the options reference |
+| One-letter metadata keys (`a:`) | rejected | accepted, as documented |
+| `weight()` in BQL | no such function | available |
+| Row order of `BALANCES` | by account type | by account name |
+| Division by zero in an amount | crash | reported as an error |
