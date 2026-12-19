@@ -16,7 +16,7 @@ name = "beanrs"
 path = "src/main.rs"
 
 [dependencies]
-beanrs = { path = "../beanrs", version = "0.1.1" }
+beanrs = { path = "../beanrs", version = "0.1.2" }
 
 [lints]
 workspace = true
