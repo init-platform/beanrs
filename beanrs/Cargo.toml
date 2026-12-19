@@ -1,7 +1,7 @@
 [package]
 name = "beanrs"
 description = "Clean-room implementation of the Beancount plain-text accounting format"
-keywords = ["beancount", "accounting", "plain-text-accounting", "double-entry", "bql"]
+keywords = ["beancount", "accounting", "plaintext", "double-entry", "bql"]
 categories = ["parser-implementations", "finance"]
 readme = "../README.md"
 documentation = "https://docs.rs/beanrs"
