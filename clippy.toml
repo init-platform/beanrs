@@ -1,0 +1,3 @@
+# Ergonomic approach thresholds: transformations <= 15, I/O code <= 4 (checked in review).
+cognitive-complexity-threshold = 15
+too-many-arguments-threshold = 8
