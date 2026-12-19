@@ -1,8 +1,8 @@
-<p align="center"><img src="assets/icon.svg" width="128" alt="beanrs logo"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/init-platform/beanrs/main/assets/icon-512.png" width="128" alt="beanrs logo"></p>
 
 # beanrs
 
-[Русская версия](README.ru.md)
+[Русская версия](https://github.com/init-platform/beanrs/blob/main/README.ru.md)
 
 A clean-room implementation of the [Beancount](https://beancount.github.io/)
 plain-text double-entry accounting format in Rust, under the MIT license.
@@ -19,7 +19,7 @@ plain-text double-entry accounting format in Rust, under the MIT license.
 - A lossless formatter: parse → print → parse gives the same journal.
 - Plugins written in Rust: a `Plugin` trait, a registry by name and native
   versions of Beancount's built-in plugins. Python plugins are not supported.
-- The Beancount Query Language (BQL), see [docs/en/query.md](docs/en/query.md).
+- The Beancount Query Language (BQL), see [docs/en/query.md](https://github.com/init-platform/beanrs/blob/main/docs/en/query.md).
 - Diagnostics as values with exact positions; parsing continues after errors.
 - No I/O outside one place: journals are read through a `Source` you can
   replace (disk, memory, your own storage).
@@ -54,20 +54,20 @@ beanrs query main.beancount "SELECT account, sum(position) GROUP BY 1" --csv
 ```
 
 Behaviour where the format documentation is silent:
-[syntax and loading](docs/en/syntax.md), [queries](docs/en/query.md).
+[syntax and loading](https://github.com/init-platform/beanrs/blob/main/docs/en/syntax.md), [queries](https://github.com/init-platform/beanrs/blob/main/docs/en/query.md).
 
 ## Code style
 
 The code follows the [Ergonomic approach](https://github.com/ergonomic-code/ergo-wiki):
 pure transformations, with the only effect (reading journal files) kept in the
 loader. The rule is checked by a test against
-[docs/architecture/effects.toml](docs/architecture/effects.toml).
+[docs/architecture/effects.toml](https://github.com/init-platform/beanrs/blob/main/docs/architecture/effects.toml).
 
 ## Clean room
 
 beanrs is written only from the published format documentation, without
-looking at other implementations. See [CLEAN-ROOM.md](CLEAN-ROOM.md).
+looking at other implementations. See [CLEAN-ROOM.md](https://github.com/init-platform/beanrs/blob/main/CLEAN-ROOM.md).
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](https://github.com/init-platform/beanrs/blob/main/LICENSE).
