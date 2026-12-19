@@ -4,10 +4,12 @@ description = "Clean-room implementation of the Beancount plain-text accounting 
 keywords = ["beancount", "accounting", "ledger", "parser", "finance"]
 categories = ["parser-implementations", "finance"]
 readme = "../README.md"
+documentation = "https://docs.rs/beanrs"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
+homepage.workspace = true
 rust-version.workspace = true
 authors.workspace = true
 
