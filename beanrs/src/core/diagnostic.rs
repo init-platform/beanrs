@@ -76,6 +76,10 @@ pub enum Code {
     DuplicateCommodity,
     /// A posting in a currency that the account does not allow.
     DisallowedCurrency,
+    /// A file that cannot be read, or an include that matches no file.
+    FileNotFound,
+    /// A file included more than once; later includes are skipped.
+    DuplicateInclude,
 }
 
 impl Code {
@@ -106,15 +110,18 @@ impl Code {
             Code::DuplicateClose => "accounts/duplicate-close",
             Code::DuplicateCommodity => "commodities/duplicate",
             Code::DisallowedCurrency => "accounts/disallowed-currency",
+            Code::FileNotFound => "loader/file-not-found",
+            Code::DuplicateInclude => "loader/duplicate-include",
         }
     }
 
     /// How serious problems of this kind are.
     pub fn severity(self) -> Severity {
         match self {
-            Code::UnknownOption | Code::DeprecatedOption | Code::UnbalancedTagStack => {
-                Severity::Warning
-            }
+            Code::UnknownOption
+            | Code::DeprecatedOption
+            | Code::UnbalancedTagStack
+            | Code::DuplicateInclude => Severity::Warning,
             _ => Severity::Error,
         }
     }

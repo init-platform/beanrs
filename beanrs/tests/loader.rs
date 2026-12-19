@@ -1,0 +1,134 @@
+//! Loading journals with includes through a `Source`.
+
+mod common;
+
+use std::path::Path;
+
+use beanrs::core::Code;
+use beanrs::loader::{expand, normalize, read_files, resolve, wildcard};
+use beanrs::{load, DiskSource, MemorySource, Source};
+
+const MAIN: &str = "\
+option \"title\" \"Main\"
+include \"accounts.beancount\"
+include \"imports/*.beancount\"
+2020-01-05 *
+  Assets:Bank -10.00 EUR
+  Expenses:Food
+";
+
+fn memory() -> MemorySource {
+    MemorySource::new()
+        .with("/j/main.beancount", MAIN)
+        .with(
+            "/j/accounts.beancount",
+            "2020-01-01 open Assets:Bank\n2020-01-01 open Expenses:Food\n",
+        )
+        .with(
+            "/j/imports/a.beancount",
+            "2020-01-02 *\n  Assets:Bank 5.00 EUR\n  Expenses:Food\n",
+        )
+        .with(
+            "/j/imports/b.beancount",
+            "option \"title\" \"ignored\"\n2020-01-03 *\n  Assets:Bank 5.00 EUR\n  Expenses:Food\n",
+        )
+        .with("/j/imports/notes.txt", "not a journal")
+}
+
+#[test]
+fn loads_a_journal_with_its_includes() {
+    let l = load(Path::new("/j/main.beancount"), &memory());
+    assert_eq!(l.diagnostics, vec![]);
+    assert_eq!(
+        l.files,
+        [
+            "/j/main.beancount",
+            "/j/accounts.beancount",
+            "/j/imports/a.beancount",
+            "/j/imports/b.beancount"
+        ]
+    );
+    assert_eq!(common::txns(&l).len(), 3);
+}
+
+#[test]
+fn options_come_from_the_top_level_file_only() {
+    let l = load(Path::new("/j/main.beancount"), &memory());
+    assert_eq!(l.options.title.as_deref(), Some("Main"));
+}
+
+#[test]
+fn reports_a_missing_file_and_an_empty_pattern() {
+    let src = MemorySource::new().with(
+        "/j/main.beancount",
+        "include \"nope.beancount\"\ninclude \"x/*.bean\"\n",
+    );
+    let l = load(Path::new("/j/main.beancount"), &src);
+    let codes: Vec<Code> = l.diagnostics.iter().map(|d| d.code).collect();
+    assert_eq!(codes, vec![Code::FileNotFound, Code::FileNotFound]);
+    assert!(l.diagnostics[0].message.contains("/j/nope.beancount"));
+    let l = load(Path::new("/nothing.beancount"), &src);
+    assert_eq!(l.diagnostics[0].code, Code::FileNotFound);
+}
+
+#[test]
+fn includes_each_file_once_even_in_a_cycle() {
+    let src = MemorySource::new()
+        .with("/a.beancount", "include \"b.beancount\"\n")
+        .with("/b.beancount", "include \"./a.beancount\"\n");
+    let l = load(Path::new("/a.beancount"), &src);
+    assert_eq!(l.files.len(), 2);
+    assert_eq!(
+        l.diagnostics.iter().map(|d| d.code).collect::<Vec<_>>(),
+        vec![Code::DuplicateInclude]
+    );
+    assert!(!l.has_errors());
+}
+
+#[test]
+fn resolves_relative_paths_against_the_including_file() {
+    assert_eq!(
+        resolve(Path::new("/j/sub/x.beancount"), "../y.beancount"),
+        Path::new("/j/y.beancount")
+    );
+    assert_eq!(
+        resolve(Path::new("/j/x.beancount"), "/abs/z.beancount"),
+        Path::new("/abs/z.beancount")
+    );
+    assert_eq!(normalize(Path::new("a/./b/../c")), Path::new("a/c"));
+}
+
+#[test]
+fn matches_wildcards() {
+    assert!(wildcard("*.beancount", "a.beancount"));
+    assert!(wildcard("20??-*.bean", "2024-01.bean"));
+    assert!(!wildcard("*.beancount", "a.txt"));
+    assert!(wildcard("*", ""));
+    assert!(!wildcard("?", ""));
+}
+
+#[test]
+fn expands_patterns_in_any_component() {
+    let src = MemorySource::new()
+        .with("/y/2023/a.bean", "")
+        .with("/y/2024/b.bean", "")
+        .with("/y/2024/c.txt", "");
+    let list = |d: &Path| src.list(d).unwrap_or_default();
+    let found = expand(Path::new("/y/*/*.bean"), &list);
+    assert_eq!(
+        found,
+        [Path::new("/y/2023/a.bean"), Path::new("/y/2024/b.bean")]
+    );
+}
+
+#[test]
+fn reads_from_disk() {
+    let dir = std::env::temp_dir().join(format!("beanrs-test-{}", std::process::id()));
+    std::fs::create_dir_all(dir.join("inc")).unwrap();
+    std::fs::write(dir.join("main.beancount"), "include \"inc/*.beancount\"\n").unwrap();
+    std::fs::write(dir.join("inc/a.beancount"), "2020-01-01 open Assets:Cash\n").unwrap();
+    let (files, problems) = read_files(&dir.join("main.beancount"), &DiskSource);
+    std::fs::remove_dir_all(&dir).unwrap();
+    assert_eq!(problems, vec![]);
+    assert_eq!(files.len(), 2);
+}

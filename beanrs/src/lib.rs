@@ -20,7 +20,10 @@
 //! `CLEAN-ROOM.md` in the repository.
 
 pub mod core;
+pub mod loader;
 pub mod syntax;
+
+pub use loader::{load, DiskSource, MemorySource, Source};
 
 /// Version of the crate, as declared in `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
